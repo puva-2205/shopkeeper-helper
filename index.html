@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shopkeeper Helper</title>
+  <style>
+   body {
+  font-family: Arial, sans-serif;
+  margin: 20px;
+  background: #f4f9f9;
+  color: #333;
+}
+h2 {
+  color: #056676;
+}
+.box {
+  background: #fff;
+  padding: 15px;\
+  margin: 10px 0;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+input, button {
+  padding: 8px;
+  margin: 5px 0;
+  border: 1px solid #a3d2ca;
+  border-radius: 5px;
+}
+button {
+  background: #28a745;
+  color: white;
+  cursor: pointer;
+  border: none;
+}
+button:hover {
+  background: #218838;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+th, td {
+  border: 1px solid #a3d2ca;
+  padding: 8px;
+  text-align: center;
+}
+th {
+  background: #a3d2ca;
+  color: #056676;
+}
+
+  </style>
+</head>
+<body>
+  <h1>Shopkeeper Helper</h1>
+
+  <!-- Inventory Section -->
+  <div class="box">
+    <h2>Add Product</h2>
+    <input type="text" id="productName" placeholder="Product Name">
+    <input type="string" id="productQty" placeholder="Quantity">
+    <input type="number" id="productPrice" placeholder="Price per item">
+    <button onclick="addProduct()">Add to Inventory</button>
+  </div>
+
+  <!-- Sales Section -->
+  <div class="box">
+    <h2>Sell Product</h2>
+    <input type="text" id="sellName" placeholder="Product Name">
+    <input type="string" id="sellQty" placeholder="Quantity">
+    <button onclick="sellProduct()">Sell</button>
+  </div>
+
+  <!-- Inventory Table -->
+  <div class="box">
+    <h2>Inventory</h2>
+    <table id="inventoryTable">
+      <tr>
+        <th>Product</th>
+        <th>Quantity</th>
+        <th>Price</th>
+      </tr>
+    </table>
+  </div>
+
+  <script>
+    let inventory = [];
+
+    function addProduct() {
+      let name = document.getElementById("productName").value;
+      let qty = parseInt(document.getElementById("productQty").value);
+      let price = parseFloat(document.getElementById("productPrice").value);
+
+      if (name && qty > 0 && price > 0) {
+        let existing = inventory.find(p => p.name === name);
+        if (existing) {
+          existing.qty += qty;
+          existing.price = price; // update price if changed
+        } else {
+          inventory.push({ name, qty, price });
+        }
+        updateTable();
+      } else {
+        alert("Please fill all fields correctly!");
+      }
+    }
+
+    function sellProduct() {
+      let name = document.getElementById("sellName").value;
+      let qty = parseInt(document.getElementById("sellQty").value);
+
+      let product = inventory.find(p => p.name === name);
+      if (product) {
+        if (product.qty >= qty) {
+          product.qty -= qty;
+          alert(`Sold ${qty} ${name}(s) for ₹${qty * product.price}`);
+          updateTable();
+        } else {
+          alert("Not enough stock!");
+        }
+      } else {
+        alert("Product not found!");
+      }
+    }
+
+    function updateTable() {
+      let table = document.getElementById("inventoryTable");
+      table.innerHTML = `
+        <tr>
+          <th>Product</th>
+          <th>Quantity</th>
+          <th>Price</th>
+        </tr>`;
+      inventory.forEach(p => {
+        table.innerHTML += `
+          <tr>
+            <td>${p.name}</td>
+            <td>${p.qty}</td>
+            <td>₹${p.price}</td>
+          </tr>`;
+      });
+    }
+  </script>
+</body>
+</html>
